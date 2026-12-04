@@ -126,6 +126,10 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
       </div>
     </div>
     <div class="detail" id="detail"></div>
+    <div class="read">
+      <p><b>Qué muestra.</b> Cada comunidad se colorea según la variable elegida. En pensión media hay un eje norte-sur claro: País Vasco (123 % de la media de España en 2025), Madrid, Asturias y Navarra están arriba, y Extremadura (85 %), Galicia, Murcia y Andalucía, abajo. La diferencia entre el máximo y el mínimo ronda los 38 puntos del índice y apenas ha cambiado desde 2015.</p>
+      <p><b>Intuición económica.</b> La pensión contributiva depende de la base de cotización (el salario) y de los años cotizados. El mapa de pensiones reproduce, con décadas de retraso, el mapa de salarios e industrialización: las regiones industriales y de servicios avanzados cotizaron más, y las regiones agrarias, con más autónomos y empleo irregular, menos. No es una decisión territorial del sistema, que aplica las mismas reglas en toda España, sino el reflejo de las historias laborales.</p>
+    </div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b), INE (s. f.-a, s. f.-b), Ministerio de Sanidad (s. f.) y Costa et al. (2024).</p>
   </section>
 
@@ -157,6 +161,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <div class="read">
       <p><b>Cómo leerlo.</b> En índice (España = 100) se elimina la subida general de las pensiones y solo queda la dispersión relativa. En euros se ve, además, el crecimiento nominal. El rango intercuartílico dividido por la mediana es una medida de dispersión robusta: no le afectan los extremos, como Ceuta, Melilla o el País Vasco.</p>
       <p><b>Qué muestra.</b> Con todas las clases y en índice, la caja central apenas cambia entre 2015 y 2025: el acercamiento entre comunidades viene sobre todo de los extremos, que se aproximan a la media. En las altas de jubilación, en cambio, toda la distribución se estrecha.</p>
+      <p><b>Intuición económica.</b> El stock de pensiones cambia despacio porque cada año solo entra una cohorte nueva y las ya existentes se revalorizan por igual en todas partes. Las altas, en cambio, recogen el mercado de trabajo reciente, con salarios regionales más parecidos que hace cuarenta años y carreras de cotización más completas. Por eso la convergencia aparece primero en las altas y solo con el tiempo llegará al conjunto.</p>
     </div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
@@ -166,6 +171,10 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <p class="sub">Índice España = 100. Las líneas que se acercan a 100 entre 2015 y 2025 indican comunidades que convergen hacia la media. Pasa el ratón para resaltar una comunidad.</p>
     <div class="ctl"><div class="seg" id="idxSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div></div>
     <div class="fig" id="idxFig"></div>
+    <div class="read">
+      <p><b>Qué muestra.</b> Cada línea une la posición relativa de una comunidad en 2015 y en 2025, con España = 100. La mayoría de las comunidades de abajo (Galicia, Murcia, Melilla, La Rioja) suben hacia 100, aunque Canarias se aleja y las de arriba (Madrid, Asturias) bajan ligeramente. El orden casi no cambia: quien estaba arriba sigue arriba.</p>
+      <p><b>Intuición económica.</b> Es el mismo proceso que la convergencia σ visto comunidad a comunidad. Hay convergencia, pero lenta, porque las diferencias proceden de salarios y carreras laborales pasadas que la pensión «congela» durante toda la jubilación. La revalorización por IPC es igual para todos, así que no cierra brechas: solo lo hacen las nuevas altas.</p>
+    </div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
   </section>
 
@@ -174,7 +183,8 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <p class="sub">Pensión media de las altas de jubilación del año (importe inicial) frente a la de las jubilaciones en vigor en diciembre del mismo año, en € al mes.</p>
     <div class="ctl"><div class="year"><input type="range" id="yr2" min="2015" max="2025" step="1" value="2025" aria-label="Año"><output id="yr2Out">2025</output></div></div>
     <div class="fig" id="dbFig"></div>
-    <div class="read"><p><b>Qué muestra.</b> En casi todas las comunidades la nueva pensión supera a la media en vigor, porque las nuevas cohortes han cotizado con salarios más recientes y carreras más largas, mientras que el stock solo se revaloriza. La excepción es Asturias, donde las pensiones en vigor son ya muy altas, probablemente por el peso de las procedentes de la minería del carbón y la industria pesada.</p></div>
+    <div class="read"><p><b>Qué muestra.</b> En casi todas las comunidades la nueva pensión supera a la media en vigor, porque las nuevas cohortes han cotizado con salarios más recientes y carreras más largas, mientras que el stock solo se revaloriza. La excepción es Asturias, donde las pensiones en vigor son ya muy altas, probablemente por el peso de las procedentes de la minería del carbón y la industria pesada.</p>
+      <p><b>Intuición económica.</b> La distancia entre los dos puntos mide el «efecto sustitución»: los jubilados que fallecen, con pensiones bajas, son reemplazados por nuevos jubilados con pensiones más altas. Ese efecto explica buena parte del crecimiento del gasto en pensiones, más allá de la revalorización. Donde la distancia es mayor (Galicia, Murcia, Cataluña), la pensión media de la comunidad seguirá subiendo más deprisa en los próximos años.</p></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
 
@@ -194,7 +204,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
         <div class="fig" id="lifeFig"></div>
       </div>
     </div>
-    <div class="read"><p><b>Intuición económica.</b> Donde los salarios son más altos, las pensiones también lo son, como corresponde a un sistema contributivo. La equidad territorial puede leerse de tres maneras: igualdad de resultados (pensión mensual), igualdad en poder adquisitivo (corregida por precios) e igualdad a lo largo de la vida (pensión por años de cobro). Una mayor esperanza de vida amplía las diferencias acumuladas, y unos precios más bajos las reducen.</p></div>
+    <div class="read"><p><b>Qué muestra.</b> A la izquierda, cada punto es una comunidad: en el eje vertical su pensión media de jubilación y en el horizontal la variable elegida, con la recta de regresión y su R². Con salarios o renta la relación es claramente positiva. A la derecha, la pensión total esperada durante la jubilación, que multiplica la pensión mensual por los años de cobro.</p><p><b>Intuición económica.</b> Donde los salarios son más altos, las pensiones también lo son, como corresponde a un sistema contributivo. La equidad territorial puede leerse de tres maneras: igualdad de resultados (pensión mensual), igualdad en poder adquisitivo (corregida por precios) e igualdad a lo largo de la vida (pensión por años de cobro). Una mayor esperanza de vida amplía las diferencias acumuladas, y unos precios más bajos las reducen.</p></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b), INE (s. f.-a, s. f.-b), Ministerio de Sanidad (s. f.) y Costa et al. (2024).</p>
   </section>
 
@@ -202,7 +212,11 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <h2>Diferencias dentro de cada comunidad: las 52 provincias</h2>
     <p class="sub">Cada punto es una provincia (diciembre de 2025, todas las clases) y la marca vertical es la media de su comunidad. Según el índice de Theil, el 85,5 % de la desigualdad entre provincias se da entre comunidades y solo el 14,5 % dentro de ellas.</p>
     <div class="fig" id="provFig"></div>
-    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b) y García Dorta (2026).</p>
+    <div class="read">
+      <p><b>Qué muestra.</b> Los puntos de una misma comunidad están bastante juntos y las comunidades están separadas entre sí. Las mayores diferencias internas están en Castilla y León (unos 300 € al mes entre Zamora y Valladolid), Castilla-La Mancha (Cuenca y Guadalajara), Andalucía (Almería y Cádiz) y Galicia (Ourense y A Coruña). En todos los casos la provincia más urbana o industrial supera a la más rural o envejecida.</p>
+      <p><b>Intuición económica.</b> Que el 85,5 % de la desigualdad provincial se dé entre comunidades indica que la comunidad es una buena unidad para analizar las diferencias de pensiones: resume bien la estructura productiva de su territorio. Lo que queda dentro de cada comunidad refleja sobre todo la división entre campo y ciudad.</p>
+    </div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
   </section>
 
   <section class="card" id="datos">
@@ -228,7 +242,6 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
       <ul class="apa">
         <li>Code for Germany. (s. f.). <i>spain-communities.geojson</i> [Conjunto de datos geográficos]. En <i>click_that_hood</i>. GitHub. Recuperado el 4 de diciembre de 2026, de https://github.com/codeforgermany/click_that_hood</li>
         <li>Costa, À., Galletto, V., Garcia, J., Raymond, J. L., &amp; Sánchez-Serra, D. (2024). <i>Estimació de les paritats de poder adquisitiu (PPA) per a les comunitats autònomes espanyoles (2021)</i> (Monografies, núm. 30). Departament d’Economia i Hisenda, Generalitat de Catalunya. https://record.bibliotecadigital.gencat.cat/handle/20.500.14345/41</li>
-        <li>García Dorta, Y. D. (2026). <i>Pensiones contributivas por comunidad autónoma y equidad territorial del sistema público de pensiones</i> (Versión 1.1) [Libro de datos no publicado].</li>
         <li>Instituto Nacional de Estadística. (s. f.-a). <i>Atlas de Distribución de Renta de los Hogares 2024: Distribución por fuente de ingresos (Tabla 53687) e Indicadores de renta media y mediana (Tabla 53689)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/53687?nult=1</li>
         <li>Instituto Nacional de Estadística. (s. f.-b). <i>Encuesta Anual de Estructura Salarial 2024: Medias y percentiles por sexo y comunidad autónoma (Tabla 28191)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://www.ine.es/jaxiT3/Tabla.htm?t=28191</li>
         <li>Instituto Nacional de la Seguridad Social. (s. f.-a). <i>Altas y bajas de pensiones: Años (dato anual) por clase de pensión, por comunidad autónoma, 2015-2025</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
@@ -236,7 +249,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
         <li>Instituto Nacional de la Seguridad Social. (s. f.-c). <i>Series cronológicas de pensiones: Años (dato del mes elegido) por residencia</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
         <li>Ministerio de Sanidad. (s. f.). <i>Esperanzas de vida en España, 2024</i>. Recuperado el 2 de diciembre de 2026, de https://www.sanidad.gob.es/estadEstudios/estadisticas/inforRecopilaciones/Esperanza_vida_2024.pdf</li>
       </ul>
-      <p class="src">Las medidas de dispersión (σ, CV, cuartiles) se recalculan en esta página a partir de García Dorta (2026) y coinciden con el libro (σ 2015 = 0,1131; σ 2025 = 0,1057). Límites autonómicos simplificados; Canarias en recuadro.</p>
+      <p class="src">Las medidas de dispersión (σ, CV, cuartiles) se recalculan en esta página a partir de los datos del INSS (σ 2015 = 0,1131; σ 2025 = 0,1057). Límites autonómicos simplificados; Canarias en recuadro.</p>
     </div>
   </section>
 </div>
