@@ -9,7 +9,7 @@
    IDEA: an atlas plate of the pension system: one big map you can play with, then the convergence evidence.
    PICTURE: the interactive choropleth with year slider, comparison lines and zoom.
    COLOUR and TYPE: white paper, ink #191919, blue sequential ramp, red/blue diverging around Spain = 100; system sans.
-   LAYOUT: map + comparison panel first, then sigma, beta, index evolution, equity, provinces, data. */
+   LAYOUT: map + comparison panel first, then sigma, box plot, index evolution, equity, provinces, data. */
 :root{--bg:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5e5e5e;--rule:#e3e3e0;--grid:#eeeeec;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -85,7 +85,7 @@ th{font-weight:600;color:var(--ink2);vertical-align:bottom;white-space:normal}
 tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
 .notes{font-size:14px;color:var(--ink2)}
 .notes h3{color:var(--ink);font-size:15px;margin:16px 0 6px}
-.notes ul{margin:0;padding-left:18px}.notes li{margin:0 0 5px}
+.notes ul{margin:0;padding-left:18px}.notes ul.apa{list-style:none;padding-left:0}.notes ul.apa li{padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}.notes li{margin:0 0 5px}
 .src{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
 @media (max-width:900px){.mapgrid,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -97,7 +97,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
   <p class="lede">Pensiones contributivas de la Seguridad Social por comunidad autónoma, de 2015 a 2025. Las reglas de cálculo son iguales en todo el territorio. Las diferencias proceden de las carreras de cotización, los salarios y la composición de los pensionistas.</p>
   <div class="kpis" id="kpis"></div>
   <nav class="toc" aria-label="Secciones">
-    <a href="#mapa">Mapa</a><a href="#sigma">Convergencia σ</a><a href="#beta">Convergencia β</a><a href="#indice">Evolución del índice</a><a href="#altas">Nuevas pensiones</a><a href="#equidad">Equidad</a><a href="#provincias">Provincias</a><a href="#datos">Datos y fuentes</a>
+    <a href="#mapa">Mapa</a><a href="#sigma">Convergencia σ</a><a href="#caja">Diagrama de caja</a><a href="#indice">Evolución del índice</a><a href="#altas">Nuevas pensiones</a><a href="#equidad">Equidad</a><a href="#provincias">Provincias</a><a href="#datos">Datos y fuentes</a>
   </nav>
 
   <section class="card" id="mapa">
@@ -126,6 +126,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
       </div>
     </div>
     <div class="detail" id="detail"></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b), INE (s. f.-a, s. f.-b), Ministerio de Sanidad (s. f.) y Costa et al. (2024).</p>
   </section>
 
   <section class="card" id="sigma">
@@ -141,18 +142,23 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
       <p><b>Qué muestra.</b> La dispersión de la pensión media de todas las clases baja poco en diez años. La de las nuevas jubilaciones (altas) baja más deprisa y ya es menor que la de las jubilaciones en vigor.</p>
       <p><b>Intuición económica.</b> El sistema es contributivo: la pensión refleja salarios y años cotizados, así que la dispersión salarial regional de hace décadas sigue presente en las pensiones en vigor. Una explicación plausible es que las altas recientes recogen carreras más largas y salarios más próximos entre regiones (por ejemplo, por la mayor participación laboral femenina), y que la pensión máxima recorta la parte alta. El stock converge despacio porque solo se renueva a medida que entran las nuevas cohortes.</p>
     </div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
 
-  <section class="card" id="beta">
-    <h2>Convergencia β: ¿crecen más las pensiones de las comunidades que partían de abajo?</h2>
-    <p class="sub">Cada punto es una comunidad. Eje horizontal: pensión media de diciembre de 2015 (escala logarítmica). Eje vertical: crecimiento anual medio entre 2015 y 2025. Una pendiente negativa indica β-convergencia.</p>
-    <div class="ctl"><div class="seg" id="betaSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div></div>
-    <div class="fig" id="betaFig"></div>
-    <div class="stats" id="betaStats"></div>
-    <div class="read">
-      <p><b>Cómo leerlo.</b> La regresión es g<sub>i</sub> = α + β·ln(P<sub>i,2015</sub>) + ε<sub>i</sub>, por MCO con 19 observaciones. La velocidad implícita es λ = −ln(1 + 10β)/10 y la semivida es ln 2 / λ, es decir, los años necesarios para cerrar la mitad de la brecha.</p>
-      <p><b>Cautela.</b> La β-convergencia es condición necesaria pero no suficiente para la σ-convergencia (falacia de Galton). Con 19 observaciones agregadas el resultado es descriptivo y no identifica causas.</p>
+  <section class="card" id="caja">
+    <h2>Diagrama de caja: cómo se reparten las 19 comunidades cada año</h2>
+    <p class="sub">Cada caja resume la pensión media de las 19 comunidades en diciembre de cada año. La línea central es la mediana, la caja va del primer al tercer cuartil (el 50 % central) y los bigotes llegan al dato más extremo que no supera 1,5 veces el rango intercuartílico. Los puntos sueltos son valores atípicos. Si las cajas se estrechan con el tiempo, las comunidades se parecen más entre sí.</p>
+    <div class="ctl">
+      <div class="seg" id="boxSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div>
+      <div class="seg" id="boxUnit" role="group" aria-label="Unidad"><button data-u="idx" aria-pressed="true">Índice España = 100</button><button data-u="eur" aria-pressed="false">€ al mes</button></div>
     </div>
+    <div class="fig" id="boxFig"></div>
+    <div class="stats" id="boxStats"></div>
+    <div class="read">
+      <p><b>Cómo leerlo.</b> En índice (España = 100) se elimina la subida general de las pensiones y solo queda la dispersión relativa. En euros se ve, además, el crecimiento nominal. El rango intercuartílico dividido por la mediana es una medida de dispersión robusta: no le afectan los extremos, como Ceuta, Melilla o el País Vasco.</p>
+      <p><b>Qué muestra.</b> Con todas las clases y en índice, la caja central apenas cambia entre 2015 y 2025: el acercamiento entre comunidades viene sobre todo de los extremos, que se aproximan a la media. En las altas de jubilación, en cambio, toda la distribución se estrecha.</p>
+    </div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
 
   <section class="card" id="indice">
@@ -160,6 +166,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <p class="sub">Índice España = 100. Las líneas que se acercan a 100 entre 2015 y 2025 indican comunidades que convergen hacia la media. Pasa el ratón para resaltar una comunidad.</p>
     <div class="ctl"><div class="seg" id="idxSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div></div>
     <div class="fig" id="idxFig"></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
   </section>
 
   <section class="card" id="altas">
@@ -168,6 +175,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     <div class="ctl"><div class="year"><input type="range" id="yr2" min="2015" max="2025" step="1" value="2025" aria-label="Año"><output id="yr2Out">2025</output></div></div>
     <div class="fig" id="dbFig"></div>
     <div class="read"><p><b>Qué muestra.</b> En casi todas las comunidades la nueva pensión supera a la media en vigor, porque las nuevas cohortes han cotizado con salarios más recientes y carreras más largas, mientras que el stock solo se revaloriza. La excepción es Asturias, donde las pensiones en vigor son ya muy altas, probablemente por el peso de las procedentes de la minería del carbón y la industria pesada.</p></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
 
   <section class="card" id="equidad">
@@ -187,12 +195,14 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
       </div>
     </div>
     <div class="read"><p><b>Intuición económica.</b> Donde los salarios son más altos, las pensiones también lo son, como corresponde a un sistema contributivo. La equidad territorial puede leerse de tres maneras: igualdad de resultados (pensión mensual), igualdad en poder adquisitivo (corregida por precios) e igualdad a lo largo de la vida (pensión por años de cobro). Una mayor esperanza de vida amplía las diferencias acumuladas, y unos precios más bajos las reducen.</p></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b), INE (s. f.-a, s. f.-b), Ministerio de Sanidad (s. f.) y Costa et al. (2024).</p>
   </section>
 
   <section class="card" id="provincias">
     <h2>Diferencias dentro de cada comunidad: las 52 provincias</h2>
     <p class="sub">Cada punto es una provincia (diciembre de 2025, todas las clases) y la marca vertical es la media de su comunidad. Según el índice de Theil, el 85,5 % de la desigualdad entre provincias se da entre comunidades y solo el 14,5 % dentro de ellas.</p>
     <div class="fig" id="provFig"></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b) y García Dorta (2026).</p>
   </section>
 
   <section class="card" id="datos">
@@ -214,14 +224,19 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
         <li>Las PPA son una estimación de 2021 aplicada a pensiones de 2025. La EAES no publica Ceuta ni Melilla, y la esperanza de vida se publica para las dos juntas, por lo que quedan fuera de esos gráficos. El Atlas de Renta no desglosa por fuente de ingresos en el País Vasco.</li>
         <li>Todos los resultados son descriptivos: muestran diferencias y asociaciones, no sus causas.</li>
       </ul>
-      <h3>Fuentes</h3>
-      <ul>
-        <li>INSS, eSTADISS: nómina mensual de pensiones por CCAA, provincia y clase (diciembre de 2015 a 2025) y altas y bajas de pensiones, dato anual por CCAA. Consulta: 2 de diciembre de 2026.</li>
-        <li>INE: Encuesta Anual de Estructura Salarial 2024 (tabla 28191) y Atlas de Distribución de Renta de los Hogares (tablas 53687 y 53689, ingresos de 2024).</li>
-        <li>Ministerio de Sanidad: esperanza de vida a los 65 años, 2024. Costa et al. (2024): paridades de poder adquisitivo regionales de 2021.</li>
-        <li>Datos recopilados en el libro <i>Pensiones contributivas por comunidad autónoma y equidad territorial</i> (Y. D. García Dorta, v1.1). La σ, el CV y la regresión β se recalculan en esta página a partir de esos datos y coinciden con el libro (σ 2015 = 0,1131; σ 2025 = 0,1057).</li>
-        <li>Límites autonómicos: geometría pública de CartoDB (proyecto click_that_hood), simplificada. Canarias en recuadro.</li>
+      <h3>Referencias (APA, 7.ª ed.)</h3>
+      <ul class="apa">
+        <li>Code for Germany. (s. f.). <i>spain-communities.geojson</i> [Conjunto de datos geográficos]. En <i>click_that_hood</i>. GitHub. Recuperado el 4 de diciembre de 2026, de https://github.com/codeforgermany/click_that_hood</li>
+        <li>Costa, À., Galletto, V., Garcia, J., Raymond, J. L., &amp; Sánchez-Serra, D. (2024). <i>Estimació de les paritats de poder adquisitiu (PPA) per a les comunitats autònomes espanyoles (2021)</i> (Monografies, núm. 30). Departament d’Economia i Hisenda, Generalitat de Catalunya. https://record.bibliotecadigital.gencat.cat/handle/20.500.14345/41</li>
+        <li>García Dorta, Y. D. (2026). <i>Pensiones contributivas por comunidad autónoma y equidad territorial del sistema público de pensiones</i> (Versión 1.1) [Libro de datos no publicado].</li>
+        <li>Instituto Nacional de Estadística. (s. f.-a). <i>Atlas de Distribución de Renta de los Hogares 2024: Distribución por fuente de ingresos (Tabla 53687) e Indicadores de renta media y mediana (Tabla 53689)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/53687?nult=1</li>
+        <li>Instituto Nacional de Estadística. (s. f.-b). <i>Encuesta Anual de Estructura Salarial 2024: Medias y percentiles por sexo y comunidad autónoma (Tabla 28191)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://www.ine.es/jaxiT3/Tabla.htm?t=28191</li>
+        <li>Instituto Nacional de la Seguridad Social. (s. f.-a). <i>Altas y bajas de pensiones: Años (dato anual) por clase de pensión, por comunidad autónoma, 2015-2025</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
+        <li>Instituto Nacional de la Seguridad Social. (s. f.-b). <i>Nómina mensual de pensiones: CCAA/Provincias por clase de pensión (número de pensiones, pensión media, importe total de la nómina), diciembre de 2015 a diciembre de 2025</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
+        <li>Instituto Nacional de la Seguridad Social. (s. f.-c). <i>Series cronológicas de pensiones: Años (dato del mes elegido) por residencia</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
+        <li>Ministerio de Sanidad. (s. f.). <i>Esperanzas de vida en España, 2024</i>. Recuperado el 2 de diciembre de 2026, de https://www.sanidad.gob.es/estadEstudios/estadisticas/inforRecopilaciones/Esperanza_vida_2024.pdf</li>
       </ul>
+      <p class="src">Las medidas de dispersión (σ, CV, cuartiles) se recalculan en esta página a partir de García Dorta (2026) y coinciden con el libro (σ 2015 = 0,1131; σ 2025 = 0,1057). Límites autonómicos simplificados; Canarias en recuadro.</p>
     </div>
   </section>
 </div>
@@ -427,28 +442,34 @@ function drawSigma(node){node.innerHTML='';const kind=$('sigMeasure').value;cons
 }
 $('sigMeasure').onchange=()=>drawSigma($('sigFig'));observe('sigFig',drawSigma);
 
-// ---------- beta convergence ----------
-let betaK=0;
+// ---------- box plot ----------
 function ols(x,y){const n=x.length,mx=x.reduce((a,b)=>a+b)/n,my=y.reduce((a,b)=>a+b)/n;let sxx=0,sxy=0,syy=0;x.forEach((v,i)=>{sxx+=(v-mx)**2;sxy+=(v-mx)*(y[i]-my);syy+=(y[i]-my)**2;});
   const b=sxy/sxx,a=my-b*mx;const sse=y.reduce((s,v,i)=>s+(v-a-b*x[i])**2,0);const se=Math.sqrt(sse/(n-2)/sxx);return {a,b,se,t:b/se,r2:sxy*sxy/(sxx*syy),r:sxy/Math.sqrt(sxx*syy),n};}
-function drawBeta(node){node.innerHTML='';const k=betaK;const W=node.clientWidth||600;const H=Math.max(300,Math.min(440,W*0.55));const m={l:56,r:20,t:14,b:42};
-  const pts=CODS.map(c=>({c,x:P(c,2015)[k],g:Math.pow(P(c,2025)[k]/P(c,2015)[k],0.1)-1}));
-  const fit=ols(pts.map(p=>Math.log(p.x)),pts.map(p=>p.g));
-  const lx0=Math.log(Math.min(...pts.map(p=>p.x))*0.97),lx1=Math.log(Math.max(...pts.map(p=>p.x))*1.03);
-  let g0=Math.min(...pts.map(p=>p.g)),g1=Math.max(...pts.map(p=>p.g));const pd=(g1-g0)*0.12;g0-=pd;g1+=pd;
-  const X=v=>m.l+(Math.log(v)-lx0)/(lx1-lx0)*(W-m.l-m.r),Y=v=>m.t+(1-(v-g0)/(g1-g0))*(H-m.t-m.b);
-  const svg=el('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`},node);
-  ticks(g0,g1,5).forEach(t=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:'#eee'},svg);txt(svg,{x:m.l-6,y:Y(t)+4,'text-anchor':'end',class:'axis'},fmt(t*100,1)+' %');});
-  ticks(Math.exp(lx0),Math.exp(lx1),W<520?4:7).forEach(t=>{el('line',{x1:X(t),x2:X(t),y1:m.t,y2:H-m.b,stroke:'#f2f2f2'},svg);txt(svg,{x:X(t),y:H-m.b+16,'text-anchor':'middle',class:'axis'},fmt(t)+' €');});
-  txt(svg,{x:(m.l+W-m.r)/2,y:H-6,'text-anchor':'middle',class:'axis'},'Pensión media en diciembre de 2015 (€/mes, escala logarítmica)');
-  el('line',{x1:X(Math.exp(lx0)),y1:Y(fit.a+fit.b*lx0),x2:X(Math.exp(lx1)),y2:Y(fit.a+fit.b*lx1),stroke:'#a3262a','stroke-width':2,'stroke-dasharray':'6 4'},svg);
-  if(W>=420)placeLabels(svg,pts.map(p=>({x:X(p.x),y:Y(p.g),t:NAME[p.c]})),W);
-  pts.forEach(p=>{const cx=X(p.x),cy=Y(p.g);const dot=el('circle',{cx,cy,r:6,fill:'#257de0',stroke:'#fff','stroke-width':1.5},svg);
-    const h=el('circle',{cx,cy,r:14,fill:'transparent'},svg);h.addEventListener('mouseenter',e=>showTip(e,`<div style="font-weight:650;margin-bottom:4px">${esc(NAME[p.c])}</div>`+row('Pensión 2015',fmt(p.x)+' €')+row('Pensión 2025',fmt(P(p.c,2025)[k])+' €')+row('Crecimiento anual',fmt(p.g*100,2)+' %')));h.addEventListener('mousemove',moveTip);h.addEventListener('mouseleave',hideTip);});
-  const lam=-Math.log(1+10*fit.b)/10;
-  $('betaStats').innerHTML=`<span>β = <b>${fmt(fit.b,4)}</b> (error típico ${fmt(fit.se,4)}; t = <b>${fmt(fit.t,2)}</b>)</span><span>R² = <b>${fmt(fit.r2,2)}</b></span><span>Velocidad λ = <b>${fmt(lam*100,2)} %</b> al año</span><span>Semivida ≈ <b>${lam>0?fmt(Math.log(2)/lam,0)+' años':'no converge'}</b></span><span>${Math.abs(fit.t)>2.11?'Significativo al 5 % (t crítico con 17 g.l. ≈ 2,11)':'No significativo al 5 %'}</span>`;}
-document.querySelectorAll('#betaSeg button').forEach(b=>b.onclick=()=>{betaK=+b.dataset.k;document.querySelectorAll('#betaSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBeta($('betaFig'));});
-observe('betaFig',drawBeta);
+let boxK=0,boxU='idx';
+function quant(s,p){const h=(s.length-1)*p,l=Math.floor(h);return s[l]+(h-l)*((s[l+1]??s[l])-s[l]);}
+function boxStats(y){const vals=CODS.map(c=>({c,v:boxU==='idx'?P(c,y)[boxK]/P(0,y)[boxK]*100:P(c,y)[boxK]}));const s=vals.map(d=>d.v).sort((a,b)=>a-b);
+  const q1=quant(s,.25),med=quant(s,.5),q3=quant(s,.75),iqr=q3-q1,lf=q1-1.5*iqr,uf=q3+1.5*iqr;const inn=s.filter(v=>v>=lf&&v<=uf);
+  return {y,q1,med,q3,iqr,lo:Math.min(...inn),hi:Math.max(...inn),out:vals.filter(d=>d.v<lf||d.v>uf),vals,min:s[0],max:s[s.length-1]};}
+function drawBox(node){node.innerHTML='';const W=node.clientWidth||600;const H=Math.max(320,Math.min(460,W*0.5));const m={l:52,r:16,t:16,b:30};
+  const st=YEARS.map(boxStats);const all=st.flatMap(b=>b.vals.map(d=>d.v));let lo=Math.min(...all),hi=Math.max(...all);const pd=(hi-lo)*0.06;lo-=pd;hi+=pd;
+  const svg=el('svg',{width:W,height:H,viewBox:`0 0 ${W} ${H}`},node);const bw=(W-m.l-m.r)/YEARS.length;const x=i=>m.l+bw*(i+0.5),Y=v=>m.t+(1-(v-lo)/(hi-lo))*(H-m.t-m.b);const f=boxU==='idx'?1:0;
+  ticks(lo,hi,6).forEach(t=>{el('line',{x1:m.l,x2:W-m.r,y1:Y(t),y2:Y(t),stroke:'#eee'},svg);txt(svg,{x:m.l-6,y:Y(t)+4,'text-anchor':'end',class:'axis'},fmt(t));});
+  if(boxU==='idx'){el('line',{x1:m.l,x2:W-m.r,y1:Y(100),y2:Y(100),stroke:'#191919','stroke-dasharray':'4 3'},svg);txt(svg,{x:m.l+4,y:Y(100)-4,class:'axis'},'España = 100');}
+  const half=Math.min(22,bw*0.32);
+  st.forEach((b,i)=>{const cx=x(i);txt(svg,{x:cx,y:H-8,'text-anchor':'middle',class:'axis'},W<560&&i%2?'':b.y);
+    el('line',{x1:cx,x2:cx,y1:Y(b.hi),y2:Y(b.q3),stroke:'#1b64be','stroke-width':1.5},svg);el('line',{x1:cx,x2:cx,y1:Y(b.q1),y2:Y(b.lo),stroke:'#1b64be','stroke-width':1.5},svg);
+    [b.hi,b.lo].forEach(v=>el('line',{x1:cx-half/2,x2:cx+half/2,y1:Y(v),y2:Y(v),stroke:'#1b64be','stroke-width':1.5},svg));
+    el('rect',{x:cx-half,y:Y(b.q3),width:2*half,height:Math.max(1,Y(b.q1)-Y(b.q3)),fill:'#cce3fd',stroke:'#1b64be','stroke-width':1.5,rx:3},svg);
+    el('line',{x1:cx-half,x2:cx+half,y1:Y(b.med),y2:Y(b.med),stroke:'#0e3d7e','stroke-width':2.5},svg);
+    b.out.forEach(d=>{el('circle',{cx,cy:Y(d.v),r:4.5,fill:'#fff',stroke:'#a3262a','stroke-width':1.8},svg);if(W>=560&&(i===0||i===10))txt(svg,{x:cx+(i===0?8:-8),y:Y(d.v)+4,'text-anchor':i===0?'start':'end',class:'bv'},NAME[d.c]);});
+    const h=el('rect',{x:cx-bw/2,y:m.t,width:bw,height:H-m.t-m.b,fill:'transparent'},svg);
+    h.addEventListener('mouseenter',e=>{const mx=b.vals.reduce((a,c)=>c.v>a.v?c:a),mn=b.vals.reduce((a,c)=>c.v<a.v?c:a);
+      showTip(e,`<div style="font-weight:650;margin-bottom:4px">${b.y}</div>`+row('Máximo ('+NAME[mx.c]+')',fmt(b.max,f))+row('Tercer cuartil',fmt(b.q3,f))+row('Mediana',fmt(b.med,f))+row('Primer cuartil',fmt(b.q1,f))+row('Mínimo ('+NAME[mn.c]+')',fmt(b.min,f))+row('Rango intercuartílico',fmt(b.iqr,f))+row('RIC / mediana',fmt(b.iqr/b.med*100,1)+' %')+(b.out.length?row('Atípicos',b.out.map(d=>NAME[d.c]).join(', ')):''));});
+    h.addEventListener('mousemove',moveTip);h.addEventListener('mouseleave',hideTip);});
+  const a0=st[0],a1=st[10];$('boxStats').innerHTML=`<span>RIC / mediana: <b>${fmt(a0.iqr/a0.med*100,1)} %</b> en 2015 → <b>${fmt(a1.iqr/a1.med*100,1)} %</b> en 2025</span><span>Recorrido (máx. − mín.): <b>${fmt(a0.max-a0.min,f)}</b> → <b>${fmt(a1.max-a1.min,f)}</b>${boxU==='idx'?' puntos':' €'}</span>`;}
+document.querySelectorAll('#boxSeg button').forEach(b=>b.onclick=()=>{boxK=+b.dataset.k;document.querySelectorAll('#boxSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBox($('boxFig'));});
+document.querySelectorAll('#boxUnit button').forEach(b=>b.onclick=()=>{boxU=b.dataset.u;document.querySelectorAll('#boxUnit button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawBox($('boxFig'));});
+observe('boxFig',drawBox);
 
 // ---------- index slope chart ----------
 let idxK=0,idxHL=null;
