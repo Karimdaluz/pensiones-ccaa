@@ -89,13 +89,61 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
 .src{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
 @media (max-width:900px){.mapgrid,.two{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- presentation skin ---- */
+:root{--accent:#1b64be;--accent2:#0e3d7e;--accentSoft:#e8f1fc}
+body{background:linear-gradient(180deg,#eef3f9 0,#f6f6f4 520px)}
+.hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(87,160,240,.45),transparent 60%),radial-gradient(800px 400px at -10% 110%,rgba(39,125,224,.35),transparent 60%),linear-gradient(135deg,#0b2a57 0%,#0e3d7e 55%,#1b64be 100%);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;pointer-events:none;mask-image:linear-gradient(180deg,#000,transparent)}
+.hero-in{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:clamp(40px,7vw,84px) max(4vw,16px) clamp(32px,5vw,56px)}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:#cce3fd;border:1px solid rgba(204,227,253,.35);border-radius:999px;padding:5px 12px;margin:0 0 18px}
+.hero h1{font-size:clamp(32px,5.2vw,60px);line-height:1.03;letter-spacing:-.025em;font-weight:760;max-width:900px;margin:0 0 16px;color:#fff}
+.hero h1 span{display:block;color:#9dc6f7}
+.hero .lede{color:#dbe8f8;font-size:clamp(16px,1.6vw,18.5px);max-width:720px;margin:0 0 30px}
+.hero .kpis{gap:14px;margin:0 0 28px}
+.hero .kpi{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);backdrop-filter:blur(6px);border-radius:14px;padding:16px 18px}
+.hero .kpi b{color:#fff;font-size:clamp(20px,2.1vw,28px);white-space:normal}
+.hero .kpi span{color:#bcd5f3}
+.cta{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0e3d7e;font-weight:650;text-decoration:none;padding:11px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform .15s}
+.cta:hover{transform:translateY(-2px)}
+.wrap{padding-top:0}
+nav.toc{margin:0 0 22px;padding:12px 0;background:rgba(246,246,244,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+nav.toc a{transition:background .15s,color .15s,border-color .15s}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+nav.toc a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+section.card{counter-increment:sec;border:1px solid #e6e9ee;border-radius:18px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 30px -12px rgba(16,24,40,.10);padding:clamp(18px,2.8vw,32px);margin:0 0 24px;position:relative;overflow:hidden}
+section.card:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:linear-gradient(90deg,#0e3d7e,#1b64be 50%,#7fb2ee)}
+.wrap{counter-reset:sec}
+section.card h2{font-size:clamp(21px,2.2vw,26px);display:flex;align-items:center;gap:12px;margin-bottom:6px}
+section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--accentSoft);color:var(--accent);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.seg{border-radius:10px;background:#f2f4f7;border-color:#e3e7ec;padding:3px;gap:3px}
+.seg button{background:transparent;border-radius:8px;min-height:36px;transition:background .15s,color .15s}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(27,100,190,.3)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.year input{accent-color:var(--accent)}
+.year output{color:var(--accent)}
+#play{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mapbox{border-radius:14px;background:linear-gradient(180deg,#f8fbff,#fbfbfa)}
+.stats{gap:10px}
+.stats>*{background:#f5f8fc;border:1px solid #e6edf6;border-radius:10px;padding:6px 12px}
+.foot{background:#0b2a57;color:#bcd5f3;font-size:13.5px;margin-top:10px}
+.foot div{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:900px){.hero .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>Pensiones contributivas por comunidad autónoma, 2015-2025</h1>
-  <p class="lede">Gráficos interactivos de las pensiones contributivas de la Seguridad Social por comunidad autónoma. Las fuentes están al final, en formato APA (7.ª ed.).</p>
+<header class="hero"><div class="hero-in">
+  <p class="eyebrow">Sector público · Sistema de pensiones</p>
+  <h1>Pensiones contributivas <span>por comunidad autónoma</span></h1>
+  <p class="lede">Mapa y gráficos interactivos con datos de la Seguridad Social, 2015-2025. Explora cada comunidad, cambia de año y compara. Fuentes al final, en formato APA (7.ª ed.).</p>
   <div class="kpis" id="kpis"></div>
+  <a class="cta" href="#mapa">Explorar el mapa ↓</a>
+</div></header>
+<div class="wrap">
   <nav class="toc" aria-label="Secciones">
     <a href="#mapa">Mapa</a><a href="#sigma">Convergencia σ</a><a href="#caja">Diagrama de caja</a><a href="#indice">Evolución del índice</a><a href="#altas">Nuevas pensiones</a><a href="#equidad">Equidad</a><a href="#provincias">Provincias</a><a href="#datos">Datos y fuentes</a>
   </nav>
@@ -215,6 +263,7 @@ tr.es td{font-weight:650;border-top:1.5px solid var(--ink)}
     </div>
   </section>
 </div>
+<footer class="foot"><div>Pensiones contributivas por comunidad autónoma, 2015-2025 · Datos: INSS, INE, Ministerio de Sanidad y Costa et al. (2024)</div></footer>
 <div class="tip" id="tip" role="tooltip"></div>
 <script>
 {
@@ -528,10 +577,18 @@ function table(){const y=+$('tabYear').value;const cols=['Comunidad','Pensión m
 $('tabYear').onchange=table;table();
 (()=>{const v=CODS.map(c=>P(c,2025)[0]);const mx=Math.max(...v),mn=Math.min(...v);const s0=disp('sd',2015,0),s1=disp('sd',2025,0);
   const k=[[fmt(P(0,2025)[0])+' €','Pensión media en España, dic. 2025'],[fmt(mx/mn,2)+' veces','Máximo (País Vasco) / mínimo (Extremadura)'],[fmt((s1/s0-1)*100,1)+' %','Cambio de la dispersión σ, 2015-2025'],[fmt(disp('cvw',2025,2)*100,1)+' % vs '+fmt(disp('cvw',2025,1)*100,1)+' %','CV de las altas frente al de la jubilación en vigor']];
-  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');})();
+  $('kpis').innerHTML=k.map(([b,s])=>`<div class="kpi"><b>${esc(b).replace(/ %/g,"\u00a0%")}</b><span>${esc(s)}</span></div>`).join('');})();
 $('showLbl').checked=st.lbl;renderAll();detail(16);
 window.__ok=true;
 }
+</script>
+<script>
+(function(){const secs=[...document.querySelectorAll('section.card')];const links=[...document.querySelectorAll('nav.toc a')];
+if(!('IntersectionObserver' in window))return;
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+secs.forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight){s.classList.add('reveal');io.observe(s)}});
+const nav=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>nav.observe(s));})();
 </script>
 </body>
 </html>
