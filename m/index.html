@@ -72,6 +72,14 @@ h2{font-size:20px;margin:0 0 8px}
 .apa{list-style:none;padding:0;margin:0;font-size:14px;color:#3a3a3a}
 .apa li{padding-left:2em;text-indent:-2em;margin:0 0 7px;overflow-wrap:anywhere}
 .src{font-size:12.5px;color:var(--ink2);margin:10px 0 0}
+.lbl{font-weight:650;fill:#191919;paint-order:stroke;stroke:rgba(255,255,255,.92);stroke-linejoin:round;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.cmp{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px}
+.cmp h3{margin:0 0 4px;font-size:18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px;min-height:30px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--rule);border-radius:999px;padding:3px 6px 3px 10px;background:#fff}
+.chip i{width:10px;height:10px;border-radius:50%}
+.chip button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;color:var(--ink2);min-width:26px;min-height:26px}
+#cmpFig{position:relative}#cmpFig svg{display:block;width:100%;height:auto}
 .foot{background:#0b2a57;color:#bcd5f3;font-size:13.5px}
 .foot div{max-width:1320px;margin:0 auto;padding:20px max(3vw,16px)}
 @media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -92,6 +100,7 @@ h2{font-size:20px;margin:0 0 8px}
   </div>
   <div class="ctl">
     <div class="year" id="yearBox"><button class="btn" id="play" aria-label="Reproducir la evolución">▶</button><input type="range" id="yr" min="2015" max="2025" step="1" value="2025" aria-label="Año"><output id="yrOut">2025</output></div>
+    <label><input type="checkbox" id="showLbl" checked> Valores en el mapa</label>
     <label>Buscar <input type="search" id="q" list="names" placeholder="Nombre…" autocomplete="off"></label>
     <datalist id="names"></datalist>
   </div>
@@ -108,6 +117,12 @@ h2{font-size:20px;margin:0 0 8px}
   </div>
   <p class="note" id="note"></p>
   <p class="src" id="src"></p>
+  <div class="cmp">
+    <h3 id="cmpTitle">Comparar con España</h3>
+    <p class="hint" style="margin:0">Haz clic en el mapa (o en las listas) para añadir hasta 5 zonas; vuelve a hacer clic para quitarlas.</p>
+    <div class="chips" id="chips"></div>
+    <div id="cmpFig"></div>
+  </div>
 </section>
 
 <section class="card" id="fuentes">
@@ -179,7 +194,8 @@ const VARS={
  p65:{lab:'Población de 65 años o más',u:'%',d:1,src:'atlas',k:'p65',levels:['ccaa','prov','muni']},
  rb:{lab:'Renta bruta media por persona',u:'€/año',d:0,src:'atlas',k:'rb',levels:['ccaa','prov','muni']},
 };
-const st={level:'ccaa',v:'tm',unit:'val',y:2025,hl:null,vb:VB0.slice()};
+const st={level:'ccaa',v:'tm',unit:'val',y:2025,hl:null,sel:[],lbl:innerWidth>=640,vb:VB0.slice()};
+const SEL_COL=['#f47230','#00a37a','#d6336c','#7c4dff','#d28e05'];
 
 function get(l,id,vk,y){const V=VARS[vk];if(V.src==='inss'){const s=INSS[l][id];if(!s||!s[y])return null;return s[y][V.k];}const s=ATLAS[l][id];if(!s)return null;const v=s[V.k];return v==null?null:v;}
 function esp(vk,y){const V=VARS[vk];if(V.src==='inss'){const s=INSS.es[y];return s?s[V.k]:null;}return ATLAS.es[V.k];}
@@ -201,9 +217,9 @@ const colorOf=(S,v)=>{if(v==null)return NA;let i=0;while(i<S.breaks.length&&v>=S
 const NS='http://www.w3.org/2000/svg';
 const svg=document.createElementNS(NS,'svg');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa de España');
 const gMap=document.createElementNS(NS,'g'),gMesh=document.createElementNS(NS,'g'),gTop=document.createElementNS(NS,'g');
-svg.append(gMap,gMesh,gTop);$('mapbox').appendChild(svg);
+const gLbl=document.createElementNS(NS,'g');svg.append(gMap,gMesh,gLbl,gTop);$('mapbox').appendChild(svg);
 const box=document.createElementNS(NS,'rect');box.setAttribute('class','inset');box.setAttribute('x',cb[0][0]);box.setAttribute('y',cb[0][1]);box.setAttribute('width',cb[1][0]-cb[0][0]);box.setAttribute('height',cb[1][1]-cb[0][1]);box.setAttribute('rx',6);gTop.appendChild(box);
-function setVB(){svg.setAttribute('viewBox',st.vb.map(v=>v.toFixed(1)).join(' '));}
+let lblRaf=0;function setVB(){svg.setAttribute('viewBox',st.vb.map(v=>v.toFixed(1)).join(' '));if(typeof drawLabels==='function'){cancelAnimationFrame(lblRaf);lblRaf=requestAnimationFrame(()=>drawLabels());}}
 const vbAspect=VB0[3]/VB0[2];svg.setAttribute('width',1000);svg.setAttribute('height',Math.round(1000*vbAspect));setVB();
 let EL={};let curLevel=null;
 function buildLevel(){
@@ -228,8 +244,9 @@ function sync(){
 function draw(){
   sync();buildLevel();
   const I=ids();const S=scale(I);const V=VARS[st.v];
-  I.forEach(id=>{EL[id].setAttribute('fill',colorOf(S,val(st.level,id)));EL[id].classList.toggle('hl',id===st.hl);});
-  if(st.hl&&EL[st.hl])gMap.appendChild(EL[st.hl]);
+  I.forEach(id=>{const e=EL[id];e.setAttribute('fill',colorOf(S,val(st.level,id)));const k=st.sel.indexOf(id);e.classList.toggle('hl',k>=0);e.style.stroke=k>=0?SEL_COL[k]:'';e.style.strokeWidth=k>=0?'3':(st.level==='muni'?'.25':st.level==='prov'?'.8':'1');});
+  st.sel.forEach(id=>{if(EL[id])gMap.appendChild(EL[id]);});
+  drawLabels();drawCompare();
   $('legend').innerHTML=S.colors.map((c,i)=>`<span><i style="background:${c}"></i>${esc(S.labels[i])}</span>`).join('')+`<span><i style="background:${NA}"></i>sin dato</span>`+(isIdx()?'':`<span style="color:#191919">${V.src==='atlas'?'Siete grupos con el mismo número de zonas':''}</span>`);
   const yy=V.src==='inss'?'diciembre de '+st.y:AY;
   $('note').innerHTML=noteText();
@@ -255,35 +272,86 @@ function side(){
   const li=r=>`<li data-id="${r[0]}">${esc(NAME[l][r[0]]||r[0])}<b>${fmt(r[1],d)}</b></li>`;
   h+=`<div class="rank"><h4>Valores más altos${sfx}</h4><ol>${top.map(li).join('')}</ol></div><div class="rank"><h4>Valores más bajos${sfx}</h4><ol>${bot.map(li).join('')}</ol></div>`;
   $('side').innerHTML=h;
-  $('side').querySelectorAll('li[data-id]').forEach(e=>e.onclick=()=>focus(e.dataset.id,true));
+  $('side').querySelectorAll('li[data-id]').forEach(e=>e.onclick=()=>toggleSel(e.dataset.id));
 }
 function detailRows(l,id){const out=[];const y=st.y;
   if(l!=='muni'){const s=INSS[l][id];if(s&&s[y]){out.push(['Pensiones, dic. '+y,fmt(s[y][0])]);out.push(['Pensión media, todas',fmt(s[y][1])+' €']);out.push(['Pensión media de jubilación',fmt(s[y][3])+' €']);out.push(['Pensión media de viudedad',fmt(s[y][5])+' €']);out.push(['Pensión media de incapacidad permanente',fmt(s[y][7])+' €']);out.push(['Pensión media de orfandad',fmt(s[y][9])+' €']);out.push(['Pensión media en favor de familiares',fmt(s[y][11])+' €']);}}
   const a=ATLAS[l][id];if(a){if(a.pm!=null)out.push(['Pensión media, ene. 2025',fmt(a.pm)+' €']);if(a.npen!=null)out.push(['Pensiones, ene. 2025',fmt(a.npen)]);if(a.c100!=null)out.push(['Pensiones por 100 habitantes',fmt(a.c100,1)]);if(a.pe!=null)out.push(['Ingresos por pensiones por habitante, '+AY,fmt(a.pe)+' €']);if(a.pp!=null)out.push(['Peso de las pensiones en la renta',fmt(a.pp,1)+' %']);if(a.p65!=null)out.push(['Población de 65 años o más',fmt(a.p65,1)+' %']);if(a.rb!=null)out.push(['Renta bruta media por persona',fmt(a.rb)+' €']);if(a.pob!=null)out.push(['Población',fmt(a.pob)]);}
   return out;}
 
+
+// ---------- labels ----------
+function centroid(p){if(p.c)return p.c;const g=p.g;const polys=g.type==='Polygon'?[g.arcs]:g.arcs;let best=null,ba=-1;polys.forEach(poly=>{const pts=ringPts(poly[0]);let a=0,cx=0,cy=0;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const f=pts[j][0]*pts[i][1]-pts[i][0]*pts[j][1];a+=f;cx+=(pts[j][0]+pts[i][0])*f;cy+=(pts[j][1]+pts[i][1])*f;}a/=2;if(Math.abs(a)>ba){ba=Math.abs(a);best=a?[cx/(6*a),cy/(6*a),Math.sqrt(Math.abs(a))]:[pts[0][0],pts[0][1],0];}});p.c=best;return best;}
+function drawLabels(){gLbl.textContent='';if(!st.lbl)return;const l=st.level,V=VARS[st.v];const d=isIdx()?(l==='ccaa'?1:0):(V.u==='%'?1:(V.d||0));const vb=st.vb;const fs=vb[2]/(l==='ccaa'?75:95);
+  let list=paths(l);
+  if(l==='muni'){if(vb[2]>VB0[2]/5)return;list=list.filter(p=>{const c=centroid(p);return c[0]>vb[0]&&c[0]<vb[0]+vb[2]&&c[1]>vb[1]&&c[1]<vb[1]+vb[3]&&c[2]>vb[2]/38;});if(list.length>450)return;}
+  const frag=document.createDocumentFragment();
+  list.forEach(p=>{const v=val(l,p.id);if(v==null)return;const c=centroid(p);const tx=document.createElementNS(NS,'text');tx.setAttribute('class','lbl');tx.setAttribute('x',c[0].toFixed(1));tx.setAttribute('y',c[1].toFixed(1));tx.setAttribute('font-size',fs.toFixed(2));tx.setAttribute('stroke-width',(fs/4).toFixed(2));tx.textContent=fmt(v,d);frag.appendChild(tx);});
+  gLbl.appendChild(frag);}
+// ---------- compare ----------
+function drawCompare(){
+  const V=VARS[st.v],l=st.level,box=$('cmpFig');
+  $('chips').innerHTML=st.sel.map((id,i)=>`<span class="chip"><i style="background:${SEL_COL[i]}"></i>${esc(NAME[l][id]||id)}<button aria-label="Quitar" data-id="${id}">×</button></span>`).join('')||'<span class="hint" style="margin:0">Ninguna zona seleccionada todavía.</span>';
+  $('chips').querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>toggleSel(b.dataset.id));
+  const u=isIdx()?'índice España = 100':V.u;const d=isIdx()?1:V.d;
+  const W=Math.max(box.clientWidth||900,320),narrow=W<560;
+  if(V.src==='inss'){
+    $('cmpTitle').textContent=`Evolución 2015-2025 frente a España: ${V.lab.toLowerCase()} (${u})`;
+    const YS=[];for(let y=2015;y<=2025;y++)YS.push(y);
+    const vOf=(id,y)=>{const r=get(l,id,st.v,y);if(r==null)return null;if(isIdx()){const e=esp(st.v,y);return r/e*100;}return r;};
+    const eOf=y=>isIdx()?100:esp(st.v,y);
+    const series=[{id:'es',name:'España',col:'#191919',dash:'6 4',pts:YS.map(y=>eOf(y))}].concat(st.sel.map((id,i)=>({id,name:NAME[l][id]||id,col:SEL_COL[i],pts:YS.map(y=>vOf(id,y))})));
+    const all=series.flatMap(s=>s.pts).filter(v=>v!=null);let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.08||1;lo-=pad;hi+=pad;
+    const H=narrow?260:300,L=narrow?44:56,R=narrow?24:150,T=14,B=28;const x=i=>L+(W-L-R)*i/(YS.length-1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+    const step=(()=>{const raw=(hi-lo)/5,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;})();
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución comparada">`;
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eee"/><text x="${L-6}" y="${y(v)+4}" font-size="11.5" fill="#5e5e5e" text-anchor="end">${fmt(v,step<1?1:0)}</text>`;
+    YS.forEach((yy,i)=>{if(!narrow||i%2==0)s+=`<text x="${x(i)}" y="${H-8}" font-size="11.5" fill="#5e5e5e" text-anchor="middle">${yy}</text>`;});
+    const ends=[];
+    series.forEach(se=>{let dd='';se.pts.forEach((v,i)=>{if(v==null)return;dd+=(dd?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1);});s+=`<path d="${dd}" fill="none" stroke="${se.col}" stroke-width="${se.id==='es'?2:2.5}" ${se.dash?`stroke-dasharray="${se.dash}"`:''}/>`;
+      se.pts.forEach((v,i)=>{if(v!=null&&se.id!=='es')s+=`<circle cx="${x(i)}" cy="${y(v)}" r="3.2" fill="${se.col}" stroke="#fff" stroke-width="1.5"/>`;});
+      const lv=se.pts[se.pts.length-1];if(lv!=null)ends.push({y:y(lv),t:`${se.name} ${fmt(lv,d)}`,c:se.col});});
+    if(!narrow){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<14)ends[i].y=ends[i-1].y+14;ends.forEach(e=>s+=`<text x="${W-R+8}" y="${e.y+4}" font-size="12" fill="#191919"><tspan fill="${e.c}">●</tspan> ${esc(e.t)}</text>`);}
+    s+=`<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#999" stroke-dasharray="3 3" opacity="0"/><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}" fill="transparent" id="cmpHit"/></svg>`;
+    if(narrow)s+='<div class="legend">'+series.map(se=>`<span><i style="background:${se.col}"></i>${esc(se.name)}</span>`).join('')+'</div>';
+    box.innerHTML=s;
+    const hit=box.querySelector('#cmpHit'),cx=box.querySelector('#cmpX'),sv=box.querySelector('svg');
+    hit.addEventListener('pointermove',e=>{const r=sv.getBoundingClientRect();const px=(e.clientX-r.left)/r.width*W;const i=Math.max(0,Math.min(YS.length-1,Math.round((px-L)/(W-L-R)*(YS.length-1))));cx.setAttribute('x1',x(i));cx.setAttribute('x2',x(i));cx.setAttribute('opacity',1);
+      tip.innerHTML=`<b>${YS[i]}</b>`+series.map(se=>`<div style="display:flex;justify-content:space-between;gap:14px"><span><span style="color:${se.col==='#191919'?'#fff':se.col}">●</span> ${esc(se.name)}</span><b>${fmt(se.pts[i],d)}</b></div>`).join('');tip.style.opacity=1;const tr=tip.getBoundingClientRect();let tx=e.clientX+14;if(tx+tr.width>innerWidth-8)tx=e.clientX-tr.width-14;tip.style.left=tx+'px';tip.style.top=(e.clientY+14)+'px';});
+    hit.addEventListener('pointerleave',()=>{cx.setAttribute('opacity',0);tip.style.opacity=0;});
+  }else{
+    $('cmpTitle').textContent=`Comparación con España: ${V.lab.toLowerCase()}, ${YL(V)} (${u})`;
+    const rows=[{name:'España',v:isIdx()?100:esp(st.v,st.y),col:'#191919'}].concat(st.sel.map((id,i)=>({name:NAME[l][id]||id,v:val(l,id),col:SEL_COL[i]})));
+    const mx=Math.max(...rows.map(r=>r.v||0))*1.12||1;const L=narrow?110:170,R=60,rh=30,H=rows.length*rh+10;
+    let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Comparación">`;
+    rows.forEach((r,i)=>{const yy=6+i*rh;const w=r.v==null?0:(W-L-R)*r.v/mx;s+=`<text x="${L-8}" y="${yy+16}" font-size="12.5" fill="#191919" text-anchor="end">${esc(r.name.length>24?r.name.slice(0,23)+'…':r.name)}</text><rect x="${L}" y="${yy+5}" width="${Math.max(w,0)}" height="16" rx="4" fill="${r.col}" opacity="${r.name==='España'?.55:1}"/><text x="${L+w+6}" y="${yy+17}" font-size="12.5" fill="#5e5e5e">${r.v==null?'s.d.':fmt(r.v,d)}</text>`;});
+    box.innerHTML=s+'</svg><p class="hint">Este dato solo está disponible para un año, así que se compara con una barra en lugar de una serie.</p>';
+  }
+}
 // ---------- interaction ----------
 const tip=$('tip');
 function showTip(e,id){const l=st.level,V=VARS[st.v];const v=val(l,id);const d=isIdx()?1:V.d;tip.innerHTML=`<b>${esc(NAME[l][id]||id)}</b><br>${esc(l==='ccaa'?'':parent(l,id))}${l==='ccaa'?'':'<br>'}${esc(V.lab)}: <b>${fmt(v,d)}</b>${v==null?'':isIdx()?'':' '+esc(V.u)}`;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=x+'px';tip.style.top=y+'px';}
 svg.addEventListener('pointermove',e=>{if(drag)return;const t=e.target.closest('.unit');if(t)showTip(e,t.dataset.id);else tip.style.opacity=0;});
 svg.addEventListener('pointerleave',()=>tip.style.opacity=0);
-function focus(id,zoom){st.hl=id;if(zoom){const p=paths(st.level).find(p=>p.id===id);if(p){const b=geomBox(p.g);const w=Math.max(b[2]-b[0],12)*5,h=Math.max(b[3]-b[1],12)*5;const cw=Math.max(w,h/vbAspect),ch=cw*vbAspect;st.vb=[(b[0]+b[2])/2-cw/2,(b[1]+b[3])/2-ch/2,cw,ch];setVB();}}draw();}
+function toggleSel(id){const k=st.sel.indexOf(id);if(k>=0){st.sel.splice(k,1);st.hl=st.sel[st.sel.length-1]||null;}else{st.sel.push(id);if(st.sel.length>5)st.sel.shift();st.hl=id;}draw();}
+function focus(id,zoom){if(!st.sel.includes(id)){st.sel.push(id);if(st.sel.length>5)st.sel.shift();}st.hl=id;if(zoom){const p=paths(st.level).find(p=>p.id===id);if(p){const b=geomBox(p.g);const w=Math.max(b[2]-b[0],12)*5,h=Math.max(b[3]-b[1],12)*5;const cw=Math.max(w,h/vbAspect),ch=cw*vbAspect;st.vb=[(b[0]+b[2])/2-cw/2,(b[1]+b[3])/2-ch/2,cw,ch];setVB();}}draw();}
 // pan & zoom
 let drag=null,moved=false;
 svg.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,vb:st.vb.slice()};moved=false;svg.setPointerCapture(e.pointerId);});
 svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.classList.add('drag');}if(!moved)return;const r=svg.getBoundingClientRect();const s=drag.vb[2]/r.width;st.vb=[drag.vb[0]-dx*s,drag.vb[1]-dy*s,drag.vb[2],drag.vb[3]];setVB();tip.style.opacity=0;});
-svg.addEventListener('pointerup',e=>{svg.classList.remove('drag');if(!moved){const t=document.elementFromPoint(e.clientX,e.clientY);const u=t&&t.closest&&t.closest('.unit');if(u){st.hl=st.hl===u.dataset.id?null:u.dataset.id;draw();}}drag=null;});
+svg.addEventListener('pointerup',e=>{svg.classList.remove('drag');if(!moved){const t=document.elementFromPoint(e.clientX,e.clientY);const u=t&&t.closest&&t.closest('.unit');if(u)toggleSel(u.dataset.id);}drag=null;});
 function zoomAt(f,cx,cy){const[x,y,w,h]=st.vb;const nw=Math.min(Math.max(w*f,VB0[2]/60),VB0[2]*1.2),nh=nw*vbAspect;if(cx==null){cx=x+w/2;cy=y+h/2;}st.vb=[cx-(cx-x)*nw/w,cy-(cy-y)*nh/h,nw,nh];setVB();}
 const toSvg=e=>{const r=svg.getBoundingClientRect();return[st.vb[0]+(e.clientX-r.left)/r.width*st.vb[2],st.vb[1]+(e.clientY-r.top)/r.height*st.vb[3]];};
 svg.addEventListener('wheel',e=>{e.preventDefault();const[cx,cy]=toSvg(e);zoomAt(e.deltaY>0?1.2:1/1.2,cx,cy);},{passive:false});
 svg.addEventListener('dblclick',e=>{const[cx,cy]=toSvg(e);zoomAt(1/2,cx,cy);});
 $('zin').onclick=()=>zoomAt(1/1.5);$('zout').onclick=()=>zoomAt(1.5);$('zreset').onclick=()=>{st.vb=VB0.slice();setVB();};
-document.querySelectorAll('#level button').forEach(b=>b.onclick=()=>{if(st.level===b.dataset.l)return;st.level=b.dataset.l;st.hl=null;fillVars();$('q').value='';const big=st.level==='muni';if(big){$('loading').style.display='grid';setTimeout(()=>{draw();$('loading').style.display='none';},20);}else draw();});
+document.querySelectorAll('#level button').forEach(b=>b.onclick=()=>{if(st.level===b.dataset.l)return;st.level=b.dataset.l;st.hl=null;st.sel=[];fillVars();$('q').value='';const big=st.level==='muni';if(big){$('loading').style.display='grid';setTimeout(()=>{draw();$('loading').style.display='none';},20);}else draw();});
 document.querySelectorAll('#unit button').forEach(b=>b.onclick=()=>{if(b.disabled)return;st.unit=b.dataset.u;draw();});
 $('var').onchange=e=>{st.v=e.target.value;draw();};
 $('yr').oninput=e=>{st.y=+e.target.value;$('yrOut').textContent=st.y;draw();};
 let timer=null;$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶';return;}$('play').textContent='❚❚';if(st.y>=2025)st.y=2014;timer=setInterval(()=>{st.y++;$('yr').value=st.y;$('yrOut').textContent=st.y;draw();if(st.y>=2025){clearInterval(timer);timer=null;$('play').textContent='▶';}},800);};
 $('q').addEventListener('change',e=>{const n=e.target.value.trim().toLowerCase();if(!n)return;const p=paths(st.level).find(p=>p.name.toLowerCase()===n)||paths(st.level).find(p=>p.name.toLowerCase().startsWith(n));if(p)focus(p.id,true);});
+$('showLbl').checked=st.lbl;$('showLbl').onchange=e=>{st.lbl=e.target.checked;drawLabels();};
 fillVars();draw();
 }
 </script>
