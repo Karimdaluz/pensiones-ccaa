@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pensiones contributivas por comunidad autónoma, 2015-2025</title>
+<title>Pensiones contributivas en España: comunidades, provincias y municipios</title>
 <style>
 /* VOICE: graphics desk of a serious newspaper, for a public-finance class: calm, exact, sourced.
    IDEA: an atlas plate of the pension system: one big map you can play with, then the convergence evidence.
@@ -138,8 +138,8 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
 <body>
 <header class="hero"><div class="hero-in">
   <p class="eyebrow">Sector público · Sistema de pensiones</p>
-  <h1>Pensiones contributivas <span>por comunidad autónoma</span></h1>
-  <p class="lede">Mapa y gráficos interactivos con datos de la Seguridad Social, 2015-2025. Explora cada comunidad, cambia de año y compara. Fuentes al final, en formato APA (7.ª ed.).</p>
+  <h1>Pensiones contributivas en España <span>de las comunidades a los municipios</span></h1>
+  <p class="lede">Mapa y gráficos interactivos con datos de la Seguridad Social y del INE, 2015-2025: comunidades autónomas, provincias y municipios. Explora, cambia de año y compara. Fuentes al final, en formato APA (7.ª ed.).</p>
   <div class="kpis" id="kpis"></div>
   <a class="cta" href="#mapa">Explorar el mapa ↓</a>
 </div></header>
@@ -149,6 +149,10 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
   </nav>
 
   <section class="card" id="mapa">
+    <h2>Mapa por comunidades, provincias y municipios</h2>
+    <iframe id="pmapa" src="../m/?embed=1" title="Mapa de las pensiones por comunidades, provincias y municipios" loading="eager" style="width:100%;border:0;display:block;height:1500px"></iframe>
+  </section>
+  <section class="card" id="mapa-old" style="display:none">
     <h2 id="mapTitle">Mapa interactivo</h2>
     <p class="sub" id="mapSub"></p>
     <div class="ctl">
@@ -250,10 +254,12 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
     <div class="notes">
       <h3>Referencias (APA, 7.ª ed.)</h3>
       <ul class="apa">
-        <li>Code for Germany. (s. f.). <i>spain-communities.geojson</i> [Conjunto de datos geográficos]. En <i>click_that_hood</i>. GitHub. Recuperado el 4 de diciembre de 2026, de https://github.com/codeforgermany/click_that_hood</li>
         <li>Costa, À., Galletto, V., Garcia, J., Raymond, J. L., &amp; Sánchez-Serra, D. (2024). <i>Estimació de les paritats de poder adquisitiu (PPA) per a les comunitats autònomes espanyoles (2021)</i> (Monografies, núm. 30). Departament d’Economia i Hisenda, Generalitat de Catalunya. https://record.bibliotecadigital.gencat.cat/handle/20.500.14345/41</li>
+        <li>González, M. (2018). <i>es-atlas</i> (Versión 0.6.0) [Software y datos geográficos; TopoJSON a partir del Instituto Geográfico Nacional]. npm. https://www.npmjs.com/package/es-atlas</li>
         <li>Instituto Nacional de Estadística. (s. f.-a). <i>Atlas de Distribución de Renta de los Hogares 2024: Distribución por fuente de ingresos (Tabla 53687) e Indicadores de renta media y mediana (Tabla 53689)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://servicios.ine.es/wstempus/js/ES/DATOS_TABLA/53687?nult=1</li>
         <li>Instituto Nacional de Estadística. (s. f.-b). <i>Encuesta Anual de Estructura Salarial 2024: Medias y percentiles por sexo y comunidad autónoma (Tabla 28191)</i> [Conjunto de datos]. Recuperado el 2 de diciembre de 2026, de https://www.ine.es/jaxiT3/Tabla.htm?t=28191</li>
+        <li>Instituto Nacional de Estadística. (s. f.-c). <i>Atlas de Distribución de Renta de los Hogares 2024: Distribución por fuente de ingresos, indicadores de renta media e indicadores demográficos, por municipios</i> [Conjunto de datos]. Recuperado el 6 de diciembre de 2026, de https://www.ine.es/dynt3/inebase/index.htm?padre=12385</li>
+        <li>Instituto Nacional de la Seguridad Social. (2025). <i>Pensiones contributivas del Sistema de la Seguridad Social a 1 de enero de 2025: Pensiones en vigor según municipio</i> [Conjunto de datos]. https://www.seg-social.es/wps/portal/wss/internet/EstadisticasPresupuestosEstudios/Estadisticas/EST23/2575</li>
         <li>Instituto Nacional de la Seguridad Social. (s. f.-a). <i>Altas y bajas de pensiones: Años (dato anual) por clase de pensión, por comunidad autónoma, 2015-2025</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
         <li>Instituto Nacional de la Seguridad Social. (s. f.-b). <i>Nómina mensual de pensiones: CCAA/Provincias por clase de pensión (número de pensiones, pensión media, importe total de la nómina), diciembre de 2015 a diciembre de 2025</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
         <li>Instituto Nacional de la Seguridad Social. (s. f.-c). <i>Series cronológicas de pensiones: Años (dato del mes elegido) por residencia</i> [Conjunto de datos]. eSTADISS. Recuperado el 2 de diciembre de 2026, de https://w6.seg-social.es/ProsaInternetAnonimo/OnlineAccess?ARQ.SPM.ACTION=LOGIN&amp;ARQ.SPM.APPTYPE=SERVICE&amp;ARQ.IDAPP=ESTA0001</li>
@@ -590,5 +596,6 @@ secs.forEach(s=>{const r=s.getBoundingClientRect();if(r.top>innerHeight){s.class
 const nav=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-45% 0px -50% 0px'});
 secs.forEach(s=>nav.observe(s));})();
 </script>
+<script>addEventListener('message',e=>{if(e.data&&e.data.pmapaHeight){document.getElementById('pmapa').style.height=(e.data.pmapaHeight+8)+'px';}});</script>
 </body>
 </html>
