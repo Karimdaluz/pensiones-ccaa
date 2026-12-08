@@ -358,5 +358,17 @@ fillVars();draw();
 if(document.body.classList.contains('embed')&&window.parent!==window){let lh=0;const post=()=>{const h=document.documentElement.scrollHeight;if(Math.abs(h-lh)>2){lh=h;window.parent.postMessage({pmapaHeight:h},'*');}};new ResizeObserver(post).observe(document.body);setInterval(post,1000);post();}
 }
 </script>
+<script>/* modo guion: solo con ?guion=1 */
+(function(){if(!/[?&]guion=1/.test(location.search))return;
+const css=document.createElement('style');css.textContent=`.gx-n{background:#fff6cc;border:1px solid #f0d36a;border-radius:8px;padding:8px 12px;margin:0 0 12px;font-size:14px;line-height:1.5}
+.gx-hl{outline:3px solid #ffd84d;outline-offset:2px;border-radius:8px}`;document.head.appendChild(css);
+const card=document.querySelector('section.card');const n=document.createElement('div');n.className='gx-n';
+n.innerHTML='<b>★ Pasos en la exposición</b><br>Preparado: <b>Comunidades</b> · <b>★ Pensión media, todas las clases</b> · <b>Valor</b> · año <b>2025</b> · <b>Valores en el mapa</b> marcado.<br>Bloque 1: señala País Vasco (1.623 €) y Extremadura (1.114 €).<br>Bloque 2: pulsa <b>Índice España = 100</b> → <b>Provincias</b> → <b>Municipios</b> → vuelve a <b>Comunidades</b>.<br>Bloque 3: pulsa <b>Valor</b> y haz clic en <b>País Vasco</b> y <b>Extremadura</b>: abajo sale <b>Comparar con España</b>. Opcional: variable <b>★ viudedad</b>.';
+card.prepend(n);
+['#level','#unit','#showLbl'].forEach(s=>{const e=document.querySelector(s);if(e)(s==='#showLbl'?e.parentElement:e).classList.add('gx-hl');});
+const v=document.getElementById('var');const mark=()=>{for(const o of v.options){if(o.textContent.startsWith('★'))continue;if(o.value==='tm')o.textContent='★ '+o.textContent;if(o.value==='vm')o.textContent='★ (opcional) '+o.textContent;}};
+mark();new MutationObserver(mark).observe(v,{childList:true});
+const c=document.querySelector('.cmp');if(c)c.classList.add('gx-hl');
+})();</script>
 </body>
 </html>

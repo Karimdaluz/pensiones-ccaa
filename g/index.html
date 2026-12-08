@@ -597,5 +597,25 @@ const nav=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links
 secs.forEach(s=>nav.observe(s));})();
 </script>
 <script>addEventListener('message',e=>{if(e.data&&e.data.pmapaHeight){document.getElementById('pmapa').style.height=(e.data.pmapaHeight+8)+'px';}});</script>
+<script>/* modo guion: solo con ?guion=1 */
+(function(){if(!/[?&]guion=1/.test(location.search))return;
+const css=document.createElement('style');css.textContent=`.gx-b{display:inline-block;background:#ffd84d;color:#191919;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.gx-n{background:#fff6cc;border:1px solid #f0d36a;border-radius:8px;padding:8px 12px;margin:8px 0 12px;font-size:14px;line-height:1.45}
+
+nav.toc a.gx-on{background:#ffd84d;color:#191919}
+.gx-ban{position:relative;background:#191919;color:#ffd84d;text-align:center;font:600 14px system-ui;padding:6px}`;document.head.appendChild(css);
+const ban=document.createElement('div');ban.className='gx-ban';ban.textContent='Modo guion · ★ = lo que se usa en la exposición (esta marca no aparece en el enlace normal)';document.body.prepend(ban);
+const fr=document.getElementById('pmapa');if(fr)fr.src='../m/?embed=1&guion=1';
+const use={mapa:['Bloques 1, 2 y 3','Sigue los pasos marcados en amarillo dentro del mapa.'],
+ sigma:['Bloque 3','Medida: ★ Desviación típica de ln, sin ponderar. Negra = todas (−6,5 %), azul = jubilación (−11,4 %), naranja = altas (−27,5 %).'],
+ altas:['Bloque 4 (2.º)','Año 2025. Punto azul (altas) a la derecha del gris (en vigor) = efecto sustitución. Asturias, al revés.'],
+ equidad:['Bloques 4 (1.º) y 5','Eje horizontal: 1.º ★ Ganancia media anual por trabajador (bloque 4, R² = 0,63) · 2.º ★ Nivel de precios PPA (bloque 5, el 1,17) · 3.º baja a las barras ★ Pensión esperada durante la jubilación (el 1,51).']};
+const off={caja:'No se usa en la exposición (está en el texto escrito).',indice:'No se usa en la exposición (lo sustituye la comparación con España del mapa).',provincias:'No se usa en la exposición. Solo si sobra tiempo o preguntan por el índice de Theil.'};
+for(const id in use){const s=document.getElementById(id);if(!s)continue;const h=s.querySelector('h2');const b=document.createElement('span');b.className='gx-b';b.textContent='★ '+use[id][0];h.appendChild(b);const n=document.createElement('div');n.className='gx-n';n.textContent=use[id][1];h.after(n);const a=document.querySelector('nav.toc a[href="#'+id+'"]');if(a){a.classList.add('gx-on');a.textContent='★ '+a.textContent;}}
+for(const id in off){const s=document.getElementById(id);if(!s)continue;s.classList.add('gx-off');const n=document.createElement('div');n.className='gx-n';n.textContent=off[id];s.querySelector('h2').after(n);}
+const star=(sel,v)=>{const o=document.querySelector(sel+' option[value="'+v+'"]');if(o&&!o.textContent.startsWith('★'))o.textContent='★ '+o.textContent;};
+star('#sigMeasure','sd');star('#eqX','sal');star('#eqX','ppa');
+document.querySelectorAll('#equidad b').forEach(b=>{if(/Pensión esperada durante la jubilación/.test(b.textContent))b.insertAdjacentHTML('beforeend','<span class="gx-b">★ Bloque 5</span>');});
+})();</script>
 </body>
 </html>
