@@ -9,7 +9,7 @@
    IDEA: an atlas plate of the pension system: one big map you can play with, then the convergence evidence.
    PICTURE: the interactive choropleth with year slider, comparison lines and zoom.
    COLOUR and TYPE: white paper, ink #191919, blue sequential ramp, red/blue diverging around Spain = 100; system sans.
-   LAYOUT: map + comparison panel first, then sigma, box plot, index evolution, equity, provinces, data. */
+   LAYOUT: map + comparison panel first, then provinces, index evolution, sigma, box plot, new pensions, decomposition, equity, data (guion v9 order). */
 :root{--bg:#f6f6f4;--card:#fff;--ink:#191919;--ink2:#5e5e5e;--rule:#e3e3e0;--grid:#eeeeec;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
@@ -145,7 +145,7 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
 </div></header>
 <div class="wrap">
   <nav class="toc" aria-label="Secciones">
-    <a href="#mapa">Mapa</a><a href="#sigma">Convergencia σ</a><a href="#caja">Diagrama de caja</a><a href="#indice">Evolución del índice</a><a href="#altas">Nuevas pensiones</a><a href="#descomposicion">Descomposición</a><a href="#equidad">Equidad</a><a href="#provincias">Provincias</a><a href="#datos">Datos y fuentes</a>
+    <a href="#mapa">Mapa</a><a href="#provincias">Provincias</a><a href="#indice">Evolución del índice</a><a href="#sigma">Convergencia σ</a><a href="#caja">Diagrama de caja</a><a href="#altas">Nuevas pensiones</a><a href="#descomposicion">Descomposición</a><a href="#equidad">Equidad</a><a href="#datos">Datos y fuentes</a>
   </nav>
 
   <section class="card" id="mapa">
@@ -181,6 +181,21 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b), INE (s. f.-a, s. f.-b), Ministerio de Sanidad (s. f.) y Costa et al. (2024).</p>
   </section>
 
+  <section class="card" id="provincias">
+    <h2>Diferencias dentro de cada comunidad: las 52 provincias</h2>
+    <p class="sub">Cada punto es una provincia (diciembre de 2025, todas las clases) y la marca vertical es la media de su comunidad.</p>
+    <div class="fig" id="provFig"></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
+  </section>
+
+  <section class="card" id="indice">
+    <h2>Evolución de cada comunidad frente a la media de España</h2>
+    <p class="sub">Índice España = 100. Pasa el ratón para resaltar una comunidad.</p>
+    <div class="ctl"><div class="seg" id="idxSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div></div>
+    <div class="fig" id="idxFig"></div>
+    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
+  </section>
+
   <section class="card" id="sigma">
     <h2>Convergencia σ: dispersión entre comunidades</h2>
     <p class="sub">Dispersión de la pensión media entre las 19 comunidades en diciembre de cada año.</p>
@@ -205,14 +220,6 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-a, s. f.-b).</p>
   </section>
 
-  <section class="card" id="indice">
-    <h2>Evolución de cada comunidad frente a la media de España</h2>
-    <p class="sub">Índice España = 100. Pasa el ratón para resaltar una comunidad.</p>
-    <div class="ctl"><div class="seg" id="idxSeg" role="group" aria-label="Clase"><button data-k="0" aria-pressed="true">Todas las clases</button><button data-k="1" aria-pressed="false">Jubilación en vigor</button><button data-k="2" aria-pressed="false">Altas de jubilación</button></div></div>
-    <div class="fig" id="idxFig"></div>
-    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
-  </section>
-
   <section class="card" id="altas">
     <h2>Nuevas pensiones de jubilación frente a las ya existentes</h2>
     <p class="sub">Pensión media de las altas de jubilación del año (importe inicial) frente a la de las jubilaciones en vigor en diciembre del mismo año, en € al mes.</p>
@@ -235,13 +242,6 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
     <div class="ctl"><label>Comunidad <select id="eqA"></select></label><label>frente a <select id="eqB"></select></label></div>
     <div class="fig" id="ratioFig"></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b), Costa et al. (2024) y Ministerio de Sanidad (s. f.).</p>
-  </section>
-
-  <section class="card" id="provincias">
-    <h2>Diferencias dentro de cada comunidad: las 52 provincias</h2>
-    <p class="sub">Cada punto es una provincia (diciembre de 2025, todas las clases) y la marca vertical es la media de su comunidad.</p>
-    <div class="fig" id="provFig"></div>
-    <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
   </section>
 
   <section class="card" id="datos">
@@ -619,11 +619,14 @@ nav.toc a.gx-on{background:#ffd84d;color:#191919}
 const ban=document.createElement('div');ban.className='gx-ban';ban.textContent='Modo guion · ★ = lo que se usa en la exposición (esta marca no aparece en el enlace normal)';document.body.prepend(ban);
 const fr=document.getElementById('pmapa');if(fr)fr.src='../m/?embed=1&guion=1';
 const use={mapa:['Bloques 1 y 2','Sigue los pasos marcados en amarillo dentro del mapa.'],
+ provincias:['Bloque 2','Cada punto es una provincia; la marca vertical es la media de su comunidad. Mira Zamora frente a Valladolid y Ourense frente a A Coruña.'],
+ indice:['Bloque 2','Líneas casi planas: País Vasco en torno a 123-124, Extremadura en torno a 84-85. Canarias baja de 92,7 a 91,1.'],
  sigma:['Bloque 3','Medida: ★ Desviación típica de ln, sin ponderar. Negra = todas (−6,5 %), azul = jubilación (−11,4 %), naranja = altas (−27,5 %).'],
+ caja:['Bloque 3','Todas: rango de 40,3 a 38,6 puntos. Altas: caja de 18,6 a 13,4 y rango de 44,4 a 34,0.'],
  altas:['Bloque 3','Año 2025. Punto azul (altas) a la derecha del gris (en vigor) = efecto sustitución. Asturias, al revés.'],
- descomposicion:['Bloque 4','Azul = efecto interno, naranja = composición, marca negra = brecha total. Pasa el ratón por País Vasco, Asturias y Galicia. Debajo: 85,4 % interno.'],
- equidad:['Bloque 5','Deja País Vasco frente a Extremadura: 1,44 nominal, 1,17 con PPA y 1,51 vitalicia.']};
-const off={caja:'No se usa en la exposición (está en el texto escrito).',indice:'No se usa en la exposición (lo sustituye la comparación con España del mapa).',provincias:'No se usa en la exposición. Solo si sobra tiempo o preguntan por el índice de Theil.'};
+ descomposicion:['Bloque 4','Azul = efecto interno, naranja = composición, marca negra = brecha total. Pasa el ratón por País Vasco, Extremadura y Canarias. Debajo: 85,4 % interno.'],
+ equidad:['Bloque 5','Primero País Vasco frente a Extremadura (1,44 / 1,17 / 1,51); luego cambia a País Vasco frente a Canarias (1,32 / 1,14 / 1,38).']};
+const off={};
 for(const id in use){const s=document.getElementById(id);if(!s)continue;const h=s.querySelector('h2');const b=document.createElement('span');b.className='gx-b';b.textContent='★ '+use[id][0];h.appendChild(b);const n=document.createElement('div');n.className='gx-n';n.textContent=use[id][1];h.after(n);const a=document.querySelector('nav.toc a[href="#'+id+'"]');if(a){a.classList.add('gx-on');a.textContent='★ '+a.textContent;}}
 for(const id in off){const s=document.getElementById(id);if(!s)continue;s.classList.add('gx-off');const n=document.createElement('div');n.className='gx-n';n.textContent=off[id];s.querySelector('h2').after(n);}
 const star=(sel,v)=>{const o=document.querySelector(sel+' option[value="'+v+'"]');if(o&&!o.textContent.startsWith('★'))o.textContent='★ '+o.textContent;};
