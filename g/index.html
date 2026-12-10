@@ -183,7 +183,6 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
 
   <section class="card" id="provincias">
     <h2>Diferencias dentro de cada comunidad: las 52 provincias</h2>
-    <p class="sub">Cada punto es una provincia (diciembre de 2025, todas las clases) y la marca vertical es la media de su comunidad.</p>
     <div class="fig" id="provFig"></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b).</p>
   </section>
@@ -230,7 +229,6 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
 
   <section class="card" id="descomposicion">
     <h2>¿De dónde viene la brecha? Composición frente a efecto interno</h2>
-    <p class="sub">Brecha de la pensión media de cada comunidad frente a España (1.317,71 €/mes, diciembre de 2025, todas las clases), separada en dos partes con una descomposición shift-share sobre 35 grupos (7 regímenes × 5 clases de pensión). <b style="color:#1b64be">Efecto interno</b>: cobrar más o menos dentro del mismo régimen y clase (bases y años cotizados). <b style="color:#c9531a">Efecto composición</b>: tener más o menos pensiones de cada régimen y clase. La marca negra es la brecha total.</p>
     <div class="fig" id="decFig"></div>
     <div class="stats" id="decStats"></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-d).</p>
@@ -238,7 +236,6 @@ section.card h2:before{content:counter(sec,decimal-leading-zero);flex:none;displ
 
   <section class="card" id="equidad">
     <h2>¿Es equitativo? Depende del criterio</h2>
-    <p class="sub">Cuántas veces cobra un jubilado de la primera comunidad lo que cobra uno de la segunda, según tres criterios. <b>Nominal</b>: pensión media de jubilación, diciembre de 2025. <b>Ajustada por precios</b>: pensión ÷ (índice PPA 2021 / 100). <b>Vitalicia</b>: pensión × 14 pagas × esperanza de vida a los 65 años (versión simplificada del enfoque de ciclo vital de Gómez Sala et al., 2012).</p>
     <div class="ctl"><label>Comunidad <select id="eqA"></select></label><label>frente a <select id="eqB"></select></label></div>
     <div class="fig" id="ratioFig"></div>
     <p class="src">Fuente: elaboración propia a partir de INSS (s. f.-b), Costa et al. (2024) y Ministerio de Sanidad (s. f.).</p>
@@ -553,7 +550,7 @@ function drawDec(node){node.innerHTML='';const W=node.clientWidth||600;const row
     const h=el('rect',{x:0,y:yy,width:W,height:rh,fill:'transparent'},svg);
     h.addEventListener('mouseenter',e=>showTip(e,`<div style="font-weight:650;margin-bottom:4px">${esc(r[0])}</div>`+row('Brecha frente a España',fmt(r[1],2)+' €')+row('Efecto interno',fmt(r[3],2)+' €')+row('Efecto composición',fmt(r[2],2)+' €')+row('Peso de autónomos',fmt(r[5],1)+' %')+row('Peso de minería del carbón',fmt(r[6],1)+' %')));h.addEventListener('mousemove',moveTip);h.addEventListener('mouseleave',hideTip);});
   const si=DEC.reduce((a,r)=>a+r[4]*Math.abs(r[3]),0),sc=DEC.reduce((a,r)=>a+r[4]*Math.abs(r[2]),0);
-  $('decStats').innerHTML=`<span><b style="color:#1b64be">■</b> Efecto interno: <b>${fmt(si/(si+sc)*100,1)} %</b> del tamaño de las brechas</span><span><b style="color:#f47230">■</b> Efecto composición: <b>${fmt(sc/(si+sc)*100,1)} %</b></span><span>Ponderado por nº de pensiones</span>`;}
+  $('decStats').innerHTML=`<span><b style="color:#1b64be">■</b> Efecto interno</span><span><b style="color:#f47230">■</b> Efecto composición</span><span><b>│</b> Brecha total frente a España</span>`;}
 observe('decFig',drawDec);
 
 // ---------- equity ratios ----------
@@ -624,7 +621,7 @@ const use={mapa:['Bloques 1 y 2','Sigue los pasos marcados en amarillo dentro de
  sigma:['Bloque 3','Medida: ★ Desviación típica de ln, sin ponderar. Negra = todas (−6,5 %), azul = jubilación (−11,4 %), naranja = altas (−27,5 %).'],
  caja:['Bloque 3','Todas: rango de 40,3 a 38,6 puntos. Altas: caja de 18,6 a 13,4 y rango de 44,4 a 34,0.'],
  altas:['Bloque 3','Año 2025. Punto azul (altas) a la derecha del gris (en vigor) = efecto sustitución. Asturias, al revés.'],
- descomposicion:['Bloque 4','Azul = efecto interno, naranja = composición, marca negra = brecha total. Pasa el ratón por País Vasco, Extremadura y Canarias. Debajo: 85,4 % interno.'],
+ descomposicion:['Bloque 4','Azul = efecto interno, naranja = composición, marca negra = brecha total. Pasa el ratón por País Vasco, Extremadura y Canarias. El 85,4 % lo dices tú: ya no aparece en la página.'],
  equidad:['Bloque 5','Primero País Vasco frente a Extremadura (1,44 / 1,17 / 1,51); luego cambia a País Vasco frente a Canarias (1,32 / 1,14 / 1,38).']};
 const off={};
 for(const id in use){const s=document.getElementById(id);if(!s)continue;const h=s.querySelector('h2');const b=document.createElement('span');b.className='gx-b';b.textContent='★ '+use[id][0];h.appendChild(b);const n=document.createElement('div');n.className='gx-n';n.textContent=use[id][1];h.after(n);const a=document.querySelector('nav.toc a[href="#'+id+'"]');if(a){a.classList.add('gx-on');a.textContent='★ '+a.textContent;}}
